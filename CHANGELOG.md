@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [v1.7.0] - Unreleased
+
+### Added
+- The global search value is now persisted per user and table (alongside filters) and restored when the table is mounted. Requires the new migration `add_search_to_table_settings_table` (adds nullable `search` column to `table_settings`) — re-publish migrations and run `php artisan migrate` after upgrading.
+
 ## [v1.6.0] - 2026-07-22
 
 ### Added

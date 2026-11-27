@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $table_identifier
  * @property array<mixed>|null $columns
  * @property array<mixed>|null $filters
+ * @property string|null $search
  * @property string|null $sort_column
  * @property string|null $sort_direction
  * @property int|null $per_page
@@ -23,6 +24,7 @@ class TableSetting extends Model
         'table_identifier',
         'columns',
         'filters',
+        'search',
         'sort_column',
         'sort_direction',
         'per_page',

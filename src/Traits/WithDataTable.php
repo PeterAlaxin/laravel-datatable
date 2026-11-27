@@ -657,6 +657,7 @@ trait WithDataTable
     public function updatedSearch(): void
     {
         $this->resetPage();
+        $this->saveSettings();
     }
 
     public function updatedPerPage(): void
@@ -770,6 +771,7 @@ trait WithDataTable
                     $this->activeFilters = $filters;
                 }
                 $this->selectedSavedFilterId = $filterSetting->selected_saved_filter_id;
+                $this->search = $filterSetting->search ?? '';
             }
         } elseif ($columnSetting) {
             if ($columnSetting->filters) {
@@ -778,6 +780,7 @@ trait WithDataTable
                 $this->activeFilters = $filters;
             }
             $this->selectedSavedFilterId = $columnSetting->selected_saved_filter_id;
+            $this->search = $columnSetting->search ?? '';
         }
     }
 
@@ -791,6 +794,7 @@ trait WithDataTable
             [
                 'columns' => $this->columnSettings,
                 'filters' => $this->getTableIdentifier() === $this->getSettingsIdentifier() ? $this->activeFilters : null,
+                'search' => $this->getTableIdentifier() === $this->getSettingsIdentifier() ? ($this->search !== '' ? $this->search : null) : null,
                 'sort_column' => $this->sortColumn,
                 'sort_direction' => $this->sortDirection,
                 'per_page' => $this->perPage,
@@ -806,6 +810,7 @@ trait WithDataTable
                 ],
                 [
                     'filters' => $this->activeFilters,
+                    'search' => $this->search !== '' ? $this->search : null,
                     'selected_saved_filter_id' => $this->selectedSavedFilterId,
                 ],
             );

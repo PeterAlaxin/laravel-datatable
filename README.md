@@ -21,6 +21,8 @@ php artisan vendor:publish --tag=datatable-migrations
 php artisan migrate
 ```
 
+> **Upgrading to v1.7.0:** the global search value is now persisted per user and table. Re-publish the migrations (`--force` is not needed, only the new `add_search_to_table_settings_table` file is added) and run `php artisan migrate`.
+
 Optionally publish config, views, or translations:
 
 ```bash
