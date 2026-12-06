@@ -27,6 +27,10 @@ class TextFilter extends Filter
      */
     public function apply(Builder $query, string $operator, mixed $value): Builder
     {
+        if ($this->queryUsing) {
+            return ($this->queryUsing)($query, $operator, $value) ?? $query;
+        }
+
         $column = $this->column;
 
         if ($this->relation) {

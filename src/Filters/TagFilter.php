@@ -39,6 +39,10 @@ class TagFilter extends SelectFilter
      */
     public function apply(Builder $query, string $operator, mixed $value): Builder
     {
+        if ($this->queryUsing) {
+            return ($this->queryUsing)($query, $operator, $value) ?? $query;
+        }
+
         $tagIds = (array) $value;
         $tagRelation = $this->tagRelation;
         $tagKey = $this->tagKey;

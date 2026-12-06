@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file.
 
+## [v1.8.0] - 2026-12-06
+
+### Added
+- `queryUsing()` is now available on every filter type (`TextFilter`, `NumberFilter`, `DateFilter`, `BooleanFilter`, `SelectFilter`, `TagFilter`), not only on `SelectFilter`. It moved to the abstract `Filter` together with a new `hasCustomQuery()` helper. Existing `SelectFilter::queryUsing()` calls keep working unchanged.
+
+### Fixed
+- `TagFilter::queryUsing()` was silently ignored because `TagFilter::apply()` never called the callback.
+- A `queryUsing` callback returning `null` no longer breaks the query — the original query is used instead.
+
+### Docs
+- `queryUsing` section moved under Filter Types as a general feature, with a complete `NumberFilter` example covering all operators.
+
 ## [v1.7.0] - 2026-11-27
 
 ### Added

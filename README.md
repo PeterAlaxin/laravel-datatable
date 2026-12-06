@@ -278,26 +278,6 @@ SelectFilter::make('status', 'Status')
 
 Operators: equals, not_equals, in, not_in
 
-#### Custom Query Logic (`queryUsing`)
-
-For cases where the default column-based filtering isn't sufficient, use `queryUsing` to define custom query logic:
-
-```php
-SelectFilter::make('category', 'Category')
-    ->options(['electronics' => 'Electronics', 'books' => 'Books'])
-    ->queryUsing(function (Builder $query, string $operator, mixed $value) {
-        return match ($operator) {
-            'equals' => $query->whereHas('categories', fn($q) => $q->where('slug', $value)),
-            'not_equals' => $query->whereDoesntHave('categories', fn($q) => $q->where('slug', $value)),
-            'in' => $query->whereHas('categories', fn($q) => $q->whereIn('slug', (array) $value)),
-            'not_in' => $query->whereDoesntHave('categories', fn($q) => $q->whereIn('slug', (array) $value)),
-            default => $query,
-        };
-    })
-```
-
-When `queryUsing` is set, it completely replaces the default filter behavior, giving you full control over the query.
-
 ### TagFilter
 
 For many-to-many relationships.
@@ -319,6 +299,50 @@ Any filter can target a related model:
 TextFilter::make('author_name', 'Author')
     ->relation('author')
 ```
+
+### Custom Query Logic (`queryUsing`)
+
+Every filter type accepts `queryUsing` for cases where the default column-based condition isn't sufficient — relations,
+aggregates, computed columns or derived values. The callback receives the query, the selected operator and the raw value.
+
+- It **completely replaces** the built-in condition, including `relation()` handling.
+- It must handle **every operator** the filter type offers (see the operator lists above) — the UI shows all of them.
+  Return `$query` unchanged for operators you don't support, never fall back to a different condition.
+- The value shape depends on the operator: `between` passes an array `[from, to]`, `is_empty` / `is_not_empty` pass no
+  meaningful value, `in` / `not_in` pass an array.
+- It should return the query. If it returns `null` (e.g. it only modifies the query in place), the original query is used.
+
+```php
+// Relation-based select
+SelectFilter::make('category', 'Category')
+    ->options(['electronics' => 'Electronics', 'books' => 'Books'])
+    ->queryUsing(fn (Builder $query, string $operator, mixed $value) => match ($operator) {
+        'equals' => $query->whereHas('categories', fn ($q) => $q->where('slug', $value)),
+        'not_equals' => $query->whereDoesntHave('categories', fn ($q) => $q->where('slug', $value)),
+        'in' => $query->whereHas('categories', fn ($q) => $q->whereIn('slug', (array) $value)),
+        'not_in' => $query->whereDoesntHave('categories', fn ($q) => $q->whereIn('slug', (array) $value)),
+        default => $query,
+    });
+
+// Aggregate: filter by the number of related rows
+NumberFilter::make('orders_count', 'Orders')
+    ->queryUsing(fn (Builder $query, string $operator, mixed $value) => match ($operator) {
+        'equals' => $query->has('orders', '=', (int) $value),
+        'not_equals' => $query->has('orders', '!=', (int) $value),
+        'greater_than' => $query->has('orders', '>', (int) $value),
+        'greater_or_equal' => $query->has('orders', '>=', (int) $value),
+        'less_than' => $query->has('orders', '<', (int) $value),
+        'less_or_equal' => $query->has('orders', '<=', (int) $value),
+        'between' => $query->has('orders', '>=', (int) ($value[0] ?? 0))
+            ->has('orders', '<=', (int) ($value[1] ?? PHP_INT_MAX)),
+        'is_empty' => $query->doesntHave('orders'),
+        'is_not_empty' => $query->has('orders'),
+        default => $query, // "approximately" is not supported here
+    });
+```
+
+Several conditions on the same filter are combined inside a nested `where(...)` group, so the callback must not rely on
+`having` — use `has()` / `whereHas()` or a sub-query instead.
 
 ## Features
 

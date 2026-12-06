@@ -2,6 +2,7 @@
 
 namespace PeterAlaxin\DataTable\Filters;
 
+use Closure;
 use Illuminate\Database\Eloquent\Builder;
 
 abstract class Filter
@@ -13,6 +14,9 @@ abstract class Filter
     protected string $type;
 
     protected ?string $relation = null;
+
+    /** @var (Closure(Builder<covariant \Illuminate\Database\Eloquent\Model>, string, mixed): (Builder<covariant \Illuminate\Database\Eloquent\Model>|null))|null */
+    protected ?Closure $queryUsing = null;
 
     /** @var array<string, string|null> Operator keys mapped to their translation keys or static labels */
     protected array $operatorKeys = [];
@@ -34,6 +38,28 @@ abstract class Filter
         $this->relation = $relation;
 
         return $this;
+    }
+
+    /**
+     * Replace the default filter query with custom logic.
+     *
+     * The callback receives the query, the selected operator and the raw value. It should return the query;
+     * when it returns null (e.g. it only modifies the query in place), the original query is used.
+     * It completely replaces the built-in condition, including the `relation()` handling, and has to handle
+     * every operator offered by the filter type.
+     *
+     * @param Closure(Builder<covariant \Illuminate\Database\Eloquent\Model>, string, mixed): (Builder<covariant \Illuminate\Database\Eloquent\Model>|null) $callback
+     */
+    public function queryUsing(Closure $callback): static
+    {
+        $this->queryUsing = $callback;
+
+        return $this;
+    }
+
+    public function hasCustomQuery(): bool
+    {
+        return $this->queryUsing !== null;
     }
 
     public function getColumn(): string
