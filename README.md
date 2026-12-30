@@ -367,6 +367,8 @@ public function getExportFilename(): string
 }
 ```
 
+Rows are streamed in chunks of 500 using `lazy()`, so relations used by columns (e.g. `RelationColumn`) are eager loaded once per chunk rather than per row. The export keeps the current table sort and appends the primary key as a tiebreaker, so rows are not duplicated or skipped between chunks. Because the export paginates on its own, any `limit()` or `offset()` set in `baseQuery()` is ignored during export.
+
 ### Toolbar Actions
 
 Add custom global buttons to the header toolbar (independent of row selection),

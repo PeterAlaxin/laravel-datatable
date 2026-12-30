@@ -611,7 +611,11 @@ trait WithDataTable
                 }
             }
 
-            foreach ($query->cursor() as $row) {
+            // Primary key as a tiebreaker keeps the order stable across lazy() chunks when sorting by a non-unique column.
+            $query->orderBy($query->getModel()->getQualifiedKeyName());
+
+            // lazy() instead of cursor(): reads in chunks and, unlike cursor(), respects eager loading (with()).
+            foreach ($query->lazy(500) as $row) {
                 $rowData = [];
                 foreach ($columns as $column) {
                     $value = data_get($row, $column->getKey());

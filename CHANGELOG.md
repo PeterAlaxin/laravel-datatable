@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## [v1.8.1] - 2026-12-30
+
+### Fixed
+- CSV export ignored eager loading: rows were iterated with `cursor()`, which does not apply `with()`, causing an N+1 query per relation (and a `LazyLoadingViolationException` in apps using `Model::preventLazyLoading()`). The export now iterates with `lazy(500)`, keeping memory usage low while eager loading relations per chunk and preserving the table sort order.
+- CSV export now appends the primary key as a final sort tiebreaker, so rows are neither duplicated nor skipped between `lazy()` chunks when the table is sorted by a non-unique column.
+
+### Docs
+- CSV Export section describes chunked export via `lazy()`, the primary key tiebreaker and that `limit()`/`offset()` in `baseQuery()` is ignored during export.
+
 ## [v1.8.0] - 2026-12-06
 
 ### Added
